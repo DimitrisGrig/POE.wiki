@@ -1,231 +1,79 @@
-# Public API Usage Examples
+<div align="center">
+  <img width="212" height="83" alt="Public Omics Explorer Logo" src="https://github.com/user-attachments/assets/8aac7b58-7fd2-4a02-9062-1c24ea0abbb9" />
+</div>
+<br>
 
-Below are examples of how to use the available API endpoints.
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
+![Version](https://img.shields.io/badge/version-1.0-blue)
+![Open Issues](https://img.shields.io/github/issues/DimitrisGrig/POE)
+![Closed Issues](https://img.shields.io/github/issues-closed/DimitrisGrig/POE)
+![Watchers](https://img.shields.io/github/watchers/DimitrisGrig/POE?style=social)
 
-> ⚠️ All requests require a valid **Bearer Token** in the `Authorization` header.
+![Frontend](https://img.shields.io/badge/frontend-React-blue)
+![Backend](https://img.shields.io/badge/backend-FastAPI-green)
+![Database](https://img.shields.io/badge/database-PostgreSQL-blue)
+![Docker](https://img.shields.io/badge/container-Docker-blue)
 
 ---
 
-## ⚠️ Important Notes
+👉 **[Visit Public Omics Explorer](http://195.134.65.149:4000)**
 
-- 🔐 **Tokens expire after 24 hours**. It is recommended to request a new token with each API call.
-- 🐢 **Rate limit**: 1 request every **4 seconds**.
+
+# 🐛 Public Omics Explorer – Bug Reports
+
+Welcome to the official bug tracking repository for **Public Omics Explorer (POE)**.
+
+POE is a fast, user-friendly platform built on top of the **NCBI GEO (Gene Expression Omnibus)** and **ENA (European Nucleotide Archive)** datasets. It helps researchers discover, explore, and retrieve large-scale omics data effortlessly.
+
+## 🔍 About Public Omics Explorer
+
+**POE** simplifies access to biological datasets by:
+
+- Offering advanced search over public omics datasets.
+- Enabling direct downloads from repositories like ENA.
+- Providing regularly updated statistics on GEO series, samples, and PubMed links.
+- Helping users link GEO datasets with PubMed articles.
+- Delivering a rich and responsive frontend experience built with modern tools.
+
+
+> POE is freely accessible without registration. Guest users can explore everything, but registered users enjoy extra features like unlimited collection slots and API access.
 
 ---
 
-## 1. Search PubMed using semantic search
+## 🧩 Purpose of This Repository
 
-Search PubMed abstracts based on **vector similarity** using **FAISS**.
+This repository exists **only for reporting bugs and issues** found in the **POE app**.
 
-**GET** `http://195.134.65.149:4001/public/search_pubmed_from_faiss`
+If you encounter a problem, please open an issue and provide:
 
-### Request Body Examples
-
-##### Search for oxidative stress (no extra filters)
-```json
-{
-  "query_text": "oxidative stress",
-  "date_query": null,
-  "organisms": [],
-  "library_strategy": [],
-  "experiment_type": [],
-  "extracted_molecule": [],
-  "top_k": 3,
-  "model": "BioBERT"
-}
-```
-
-##### Search for oxidative stress in Homo sapiens organism:
-```json
-{
-    "query_text": "oxidative stress",
-    "date_query": None,
-    "organisms": ['Homo sapiens'],
-    "library_strategy": [],
-    "experiment_type": [],
-    "extracted_molecule": [],
-    "top_k": 3,
-    "model": 'BioBERT'
-}
-```
-
-##### Request Body Parameters:
-| Parameter            | Type           | Required | Description                                                                            |
-| -------------------- | -------------- | -------- | -------------------------------------------------------------------------------------- |
-| `query_text`         | `string`       | ✅        | Main search phrase (e.g. `"oxidative stress"`).                                        |
-| `date_query`         | `integer`      | ❌        | Filter by publication year (e.g. `2010`).                                              |
-| `organisms`          | `list[string]` | ❌        | E.g. `["Homo sapiens"]`.                                                               |
-| `library_strategy`   | `list[string]` | ❌        | E.g. `["RNA-Seq"]`.                                                                    |
-| `experiment_type`    | `list[string]` | ❌        | E.g. `["expression profiling by array"]`.                                              |
-| `extracted_molecule` | `list[string]` | ❌        | E.g. `["total RNA"]`.                                                                  |
-| `top_k`              | `integer`      | ✅        | Number of top results to return (e.g. `10`). Max: `10000`.                             |
-| `model`              | `string`       | ❌        | Embedding model to use: `BioBERT`, `S-BioBERT`, or `MiniLM`.<br>**Default**: `BioBERT` |
-
-💡 Notes
-- Filters are applied after retrieving top vectors using L2 distance.
-- query_text is the primary input and should be used like a smart PubMed search.
-- Results are returned based on semantic similarity to the query.
-
-### Example with python
-##### Here's how to authenticate and use the API from Python using therequests library:
-```python
-import requests
-import json
-
-api_url = "http://195.134.65.149:4001"
-
-# Step 1: Authenticate and get token
-login_url = f"{api_url}/login/token"
-login_data = {
-    "username": "your_username",
-    "password": "your_password"
-}
-
-login_response = requests.post(login_url, data=login_data)
-token = login_response.json().get("access_token")
-
-# Step 2: Use token to access protected route
-headers = {
-    "Authorization": f"Bearer {token}"
-}
-
-# Step 3: Call the semantic search endpoint
-search_url = f"{api_url}/public/search_pubmed_from_faiss"
-payload = {
-    "query_text": "oxidative stress",
-    "organisms": ["Homo sapiens"],
-    "top_k": 20,
-    "model": "BioBERT"
-}
-
-response = requests.get(search_url, json=payload, headers=headers)
-
-print(response.status_code)
-print(json.dumps(response.json(), indent=2))
-```
+1. A clear description of the bug
+2. Steps to reproduce it
+3. Screenshots
+4. Your browser and OS information
+5. Any suggestions for a fix (optional)
 
 ---
 
 
-## 2. Search Scientific Article or GSE series
-#### This endpoint accepts free-text input and returns relevant articles based on internal models.
+## 🙋‍♀️ Who Can Report Bugs?
 
-**GET** `http://195.134.65.149:4001/public/search_by_article`
+Anyone using POE. Guest or registered users can report issues here.
 
-### Request Body Examples
-
-#### Search for a GSE series.You can enter multiple values separated by commas.
-```json
-{
-    "searchType": "gse",
-    "query": "GSE12234, GSE2856",
-}
-```
-
-#### Search for a GSE title with fuzzy matching:
-```json
-{
-    "searchType": "gseTitle",
-    "query": "Lung cancer",
-}
-```
-
-#### Search for a PubMed title with fuzzy matching:
-```json
-{
-    "searchType": "pubmed",
-    "query": "Pre-receptor regulation of 11-oxynd cancerous endometrium and across endometrial cancer grades and molecular subtypes",
-}
-```
-
-#### Search for a DOI:
-```json
-{
-    "searchType": "doi",
-    "query": "10.1016/j.ajt.2023.06.003"
-}
-```
-
-### Example with python
-Here's how to authenticate and use the API from Python using therequests library:
-
-```python
-import requests
-import json
-
-api_url = "http://195.134.65.149:4001"
-
-# 1: Authenticate and get token
-login_url = f"{api_url}/login/token"
-login_data = {
-    "username": dgrigoriadis,
-    "password": "********" # Fill your password here
-}
-
-login_response = requests.post(login_url, data=login_data)
-token = login_response.json().get("access_token")
-
-# 2: Use token to access protected route
-headers = {
-    "Authorization": f"Bearer {token}"
-}
-
-# Example call to route search_pubmed_from_faiss
-search_url = f"{api_url}/public/search_by_article"
-payload = {
-    "searchType": "gse",
-    "query": "GSE303691",
-}
-
-response = requests.get(search_url, json=payload, headers=headers)
-
-print(response.status_code)
-print(json.dumps(response.json(), indent=2))
-```
+For help accessing the platform or API documentation, please visit the main POE app.
 
 ---
 
-## 3. Download TSV file with data links
-#### Provide an ENA project ID (e.g., PRJNA940414) to retrieve a TSV file with associated metadata and file download links.
+## 📬 Correspondence
 
-**GET** `http://195.134.65.149:4001/public/download_metadata`
+For any inquiries, please contact:
 
-```python
-import requests
+- 📧 [jim.grigor@gmail.com](mailto:jim.grigor@gmail.com)
+- 📧 [pavlopoulos@fleming.gr](mailto:pavlopoulos@fleming.gr)
+- 📧 [perdikopanisnikos@gmail.com](mailto:perdikopanisnikos@gmail.com)
 
-api_url = "http://195.134.65.149:4001"
+---
 
-# 1. Authenticate and get token
-login_url = f"{api_url}/login/token"
-login_data = {
-    "username": "dgrigoriadis",
-    "password": "********" # Fill your password here
-}
+## 🙏 Please Cite Us
 
-login_response = requests.post(login_url, data=login_data)
-token = login_response.json().get("access_token")
+If you use POE in your research, please cite:
 
-# 2. Access protected route
-headers = {
-    "Authorization": f"Bearer {token}"
-}
-
-# 3. Download metadata file
-download_url = f"{api_url}/public/download_metadata"
-params = {"ena_project": "PRJNA940414"}
-
-response = requests.get(download_url, headers=headers, params=params)
-
-# 4. Save response to file if successful
-if response.status_code == 200:
-    output_file = f"{params.get('ena_project')}_metadata.tsv"
-    
-    with open(output_file, "wb") as f:
-        f.write(response.content)
-        
-    print(f"✅ Metadata downloaded and saved to {output_file}")
-else:
-    print(f"❌ Failed to download. Status code: {response.status_code}")
-```
-
-###### If you experience issues, make sure your token is valid and not expired.

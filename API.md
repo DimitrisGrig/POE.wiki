@@ -31,7 +31,6 @@ Search PubMed abstracts based on **vector similarity** using **FAISS**.
   "experiment_type": [],
   "extracted_molecule": [],
   "top_k": 3,
-  "model": "BioBERT"
 }
 ```
 
@@ -45,7 +44,6 @@ Search PubMed abstracts based on **vector similarity** using **FAISS**.
     "experiment_type": [],
     "extracted_molecule": [],
     "top_k": 3,
-    "model": 'BioBERT'
 }
 ```
 
@@ -59,7 +57,6 @@ Search PubMed abstracts based on **vector similarity** using **FAISS**.
 | `experiment_type`    | `list[string]` | ❌        | E.g. `["expression profiling by array"]`.                                              |
 | `extracted_molecule` | `list[string]` | ❌        | E.g. `["total RNA"]`.                                                                  |
 | `top_k`              | `integer`      | ✅        | Number of top results to return (e.g. `10`). Max: `10000`.                             |
-| `model`              | `string`       | ❌        | Embedding model to use: `BioBERT`, `S-BioBERT`, or `MiniLM`.<br>**Default**: `BioBERT` |
 
 💡 Notes
 - Filters are applied after retrieving top vectors using L2 distance.
@@ -95,7 +92,6 @@ payload = {
     "query_text": "oxidative stress",
     "organisms": ["Homo sapiens"],
     "top_k": 20,
-    "model": "BioBERT"
 }
 
 response = requests.get(search_url, json=payload, headers=headers)
